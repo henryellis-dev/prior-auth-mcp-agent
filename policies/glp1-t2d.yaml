@@ -1,0 +1,20 @@
+# Synthetic payer policy for software testing (structure modelled on typical GLP-1 RA criteria).
+id: GLP1-T2D
+title: GLP-1 receptor agonists for type 2 diabetes
+payer: Example Health Plan
+version: "2025.2"
+services:
+  - {system: "http://www.nlm.nih.gov/research/umls/rxnorm", code: "1991302", display: "semaglutide 1 MG/DOSE pen injector"}
+criteria:
+  type: all_of
+  id: root
+  criteria:
+    - {type: condition, id: dx-t2d, description: "Diagnosis of type 2 diabetes", icd10: [E11]}
+    - {type: observation, id: a1c, description: "HbA1c >= 7.0% within 180 days", loinc: "4548-4", op: ">=", value: 7.0, within_days: 180}
+    - type: medication_trial
+      id: metformin-trial
+      description: "Metformin for at least 90 days, or a documented contraindication"
+      drugs: [metformin]
+      min_days: 90
+      lookback_days: 730
+      contraindication_icd10: [N18.4, N18.5, N18.6, T38.3X5]

@@ -1,0 +1,29 @@
+# Synthetic payer policy for software testing (structure modelled on typical advanced-imaging criteria).
+id: MRI-LUMBAR
+title: MRI of the lumbar spine
+payer: Example Health Plan
+version: "2025.1"
+services:
+  - {system: "http://www.ama-assn.org/go/cpt", code: "72148", display: "MRI lumbar spine without contrast"}
+criteria:
+  type: all_of
+  id: root
+  criteria:
+    - {type: condition, id: dx-lbp, description: "Low back pain or radiculopathy", icd10: [M54.5, M54.4, M54.1, M51]}
+    - type: any_of
+      id: indication
+      description: "Failed conservative care, or a red flag"
+      criteria:
+        - type: procedure
+          id: conservative-care
+          description: "At least 6 weeks of physical therapy within 120 days"
+          codes: ["97110", "97140"]
+          text: [physical therapy]
+          within_days: 120
+          min_days: 42
+        - type: note_evidence
+          id: red-flag-neuro
+          description: "Progressive or severe neurological deficit documented"
+          question: "Does the note document a progressive or severe neurological deficit (e.g. foot drop, saddle anaesthesia, new weakness)?"
+          cues: [foot drop, saddle anaesthesia, saddle anesthesia, progressive weakness, new weakness, loss of bladder control, cauda equina]
+        - {type: condition, id: red-flag-cancer, description: "History of cancer", icd10: [C, Z85]}
