@@ -1,0 +1,37 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv venv -p ${{ matrix.python }} .venv && uv pip install -p .venv/bin/python -e ".[dev,mcp]"
+      - run: .venv/bin/ruff check src tests
+      - run: .venv/bin/python -m pytest -q
+      - name: MCP server imports and registers its tools
+        run: |
+          .venv/bin/python - <<'PY'
+          import asyncio
+          from datetime import date
+          from priorauth.api import FHIR_STORE, POLICIES
+          from priorauth.mcp_servers.server import create
+          from priorauth.tools import Gateway
+          mcp = create(Gateway("CI", "pt-redflag", FHIR_STORE, POLICIES, date(2026, 12, 1)), "MRI-LUMBAR")
+          names = {t.name for t in asyncio.run(mcp.list_tools())}
+          assert {"get_policy_criteria", "search_records", "read_note", "evaluate_structured_criteria"} <= names, names
+          print(sorted(names))
+          PY
+
+  policies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install pyyaml && python -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('policies/*.yaml')]"
