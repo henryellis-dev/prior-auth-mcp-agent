@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# patient records, exported cases and secrets never enter git
+data/
+cases/
+.env
+*.pem
+logs/
+*.log
